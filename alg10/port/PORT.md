@@ -13,7 +13,15 @@ each file to the matching path in a fork of **`staging`**, which is the default 
 | `contracts/dnssec-oracle/algorithms/RSASHA512Algorithm.sol` | same path | **new** |
 | `contracts/dnssec-oracle/algorithms/RSAPKCS1Verify.sol` | same path | **modified**, 5 removed and 36 added |
 | `deploy/dnssec-oracle/00_deploy_algorithms.ts` | same path | **modified**, 7 added and 0 removed |
+| `deploy/dnssec-oracle/10_deploy_oracle.ts` | same path | **modified**, 1 added and 0 removed |
 | `test/dnssec-oracle/fixtures/algorithms.entry.ts` | **not a file.** Append its contents to the `algorithms` array in `test/dnssec-oracle/fixtures/algorithms.ts` | one entry |
+
+**`10_deploy_oracle.ts` is the registration, and it is not optional.** `00_deploy_algorithms.ts`
+deploys the verifier. The id to contract map in `10_deploy_oracle.ts` is what calls `setAlgorithm`.
+Without the `10:` line a fresh deployment puts `RSASHA512Algorithm` on chain and the oracle still
+rejects algorithm 10. Nothing reports it: `bun run test:deploy` exits 0 either way, and the vitest
+suite reads the fixture array rather than this map. Found 23 November 2026 by reading the deploy
+log, after the first version of the pull request shipped without it.
 
 No new test file is needed. `test/dnssec-oracle/TestAlgorithms.test.ts` iterates the fixture array
 and runs a valid-signature and an invalid-signature case for each entry, so the new algorithm is
