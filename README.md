@@ -197,7 +197,7 @@ Seven entries set the terms that the v2 Oracle must meet. The table gives each o
 
 ### 1. Proof location
 
-Which DNS record proves control of a TLD? **This is settled on the apex record `_ens.<tld>`**, which ENS reads in v1 (`DNSClaimChecker`) and in v2 ([#419](https://github.com/ensdomains/contracts-v2/pull/419)). Only the zone operator can place it, so it needs no allowlist.
+Which DNS record proves control of a TLD? **This is settled on the apex record `_ens.<tld>`**, which ENS reads in v1 (`DNSClaimChecker`) and in v2 ([#419](https://github.com/ensdomains/contracts-v2/pull/419)). The record sits in the operator's own zone, and the sweep described below found no third party that holds one. So it needs no allowlist. This is a measurement and not a rule: no policy was found that stops a third party from registering the label.
 
 The Oracle's own convention was `_ens.nic.<tld>`. It is retired. ICANN reserves the `nic` label for the operator only in post-2012 gTLDs, so it needed an allowlist of 1,166 strings to be safe, and `nic.<tld>` is not globally reserved, so a third party can register it and take the TLD in ENS. A sweep of all 1,436 TLDs in the IANA root on 16 November 2026 found no third-party delegation of `_ens.<tld>` anywhere, while `nic.com` is delegated to a third party today. The shipped [`gtld-policy-archive`](https://github.com/steg-eth/gtld-policy-archive) SPEC already trusts the apex and keeps `nic` as recorded, non-deciding data. Dropping `nic` retires the allowlist with it.
 
